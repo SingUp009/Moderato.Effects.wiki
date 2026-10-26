@@ -42,6 +42,41 @@ The library takes one seed from the environment's `Random` per run, under a lock
 
 All schedules need `R : IHas<TimeProvider>` for waiting.
 
+## Idempotency
+
+`Retry` and `Repeat` run the whole effect again. The library does not make the effect's side effects safe to repeat; that is up to the effect.
+
+- An effect that charges a card, sends an email or inserts a row does it again on every attempt.
+- An Err does not mean that nothing happened. The effect may have written something and then failed.
+- A timed-out attempt may also have finished its work. `Timeout` only requests cancellation (see [Time](Time#timeouts-are-cooperative)), so retrying after `Err(TimeoutError)` can repeat a write that already went through.
+
+Ways to keep retries safe:
+
+- Retry only the part that is safe to repeat, such as a read or a request with an idempotency key:
+
+```csharp
+Scope<AppError, R>.Gen(async scope =>
+{
+    var quote = await scope.Run(FetchQuote<R>(order).Retry(schedule));    // a read: safe to retry
+    return await scope.Run(Charge<R>(order, quote));                       // a write: run once
+});
+```
+
+- Give a write an idempotency key that stays the same across attempts, and let the service drop duplicates. Create the key outside the retried effect, so every attempt sends the same one:
+
+```csharp
+var key = Guid.NewGuid();
+var charge = Charge<R>(order, idempotencyKey: key).Retry(schedule);
+```
+
+- Retry only errors that mean "nothing happened", using `when:`, such as a connection that failed before the request was sent.
+
+What the library does guarantee within a run:
+
+- each acquired resource and each `Defer` action is released once, and a failing release is not retried;
+- the first cancellation reason wins, and later ones are ignored;
+- a failure is reported once, either in the result or to `EffectDiagnostics.UnobservedFailureHandler`.
+
 ## Retry with a policy
 
 When the wait depends on the error, such as HTTP 429's `Retry-After`, write the policy as an effect:

@@ -17,6 +17,10 @@
 
 `Timeout` requests cancellation and waits for the work and its releases to finish. Work that ignores its `CancellationToken` keeps running, and the caller waits for it. See [Time](Time#timeouts-are-cooperative).
 
+## Idempotency
+
+Running an effect again runs its side effects again. `Retry`, `Repeat` and a second `RunAsync` all repeat them, and nothing caches a result. A timed-out attempt may already have finished its work. Retry only what is safe to repeat; see [Retry and repeat](Retry-and-repeat#idempotency).
+
 ## Cancellation
 
 - If the caller's token is canceled, any `OperationCanceledException` counts as `Interrupted`, even one from another token or from no token. Telling them apart would need the library to track every linked token, for little gain.
