@@ -1,0 +1,106 @@
+# Failures
+
+## Three kinds of failure
+
+| Kind | What it is | Where it goes |
+|---|---|---|
+| **Err** | an expected error, in `E` | `Err<E>` in the `Result` |
+| **Die** | a bug: an exception the effect did not turn into an Err | thrown by `RunAsync` |
+| **Interrupted** | the caller canceled | `OperationCanceledException` from `RunAsync` |
+
+`RunExitAsync` returns all four outcomes as values, without throwing:
+
+```csharp
+Exit<Profile, AppError> exit = await GetUserProfile<AppEnv>(id).RunExitAsync(env, ct);
+
+var message = exit switch
+{
+    Ok<Profile>(var p)       => p.Name,
+    Err<AppError>(var e)     => $"error: {e}",
+    Die(var exception)       => $"bug: {exception.Message}",
+    Interrupted              => "canceled",
+};
+```
+
+`RunAsync` rethrows a defect's original exception with its original stack trace, so middleware sees the same exception type.
+
+## What counts as Interrupted
+
+An effect is `Interrupted` only when **the caller's token was canceled and the effect ended with an `OperationCanceledException`**.
+
+| Cancellation from | Result |
+|---|---|
+| the caller's token (including app shutdown linked to it) | `Interrupted` |
+| `Timeout` | `Err(TimeoutError)` |
+| a `Race` loser, an `All` sibling, the children of an ended scope | not visible from outside |
+| another token's OCE (such as `HttpClient`'s timeout) while the caller's token is not canceled | `Die` (wrap it with `Try` to make it an Err) |
+| any OCE while the caller's token is canceled | `Interrupted`, see [Caveats](Caveats) |
+| a fiber's defect that cancels its parent | the fiber's `Die` |
+
+Some APIs throw `ObjectDisposedException` or `IOException` instead of an OCE when canceled. That is a `Die` by design, so a shutdown can log errors.
+
+### The token an effect sees
+
+`RunAsync` and `RunExitAsync` do not pass the caller's token through. They pass a token of their own that is canceled when the caller's is. Cancellation reaches the effect, but the token is not the same instance. If a callback registered on a library token throws when the caller cancels, the exception does not escape the caller's `Cancel()`; it becomes part of the result.
+
+## Suppressed failures
+
+Concurrency, releases and timeouts can produce several failures at once. The result has one primary failure; the others are kept as context in `Die.Suppressed`:
+
+```csharp
+if (exit is Die die)
+{
+    foreach (var s in die.Suppressed)
+        Console.WriteLine($"{s.Relation}: {s.Case.Value}");
+}
+```
+
+| `Relation` | Meaning |
+|---|---|
+| `Sequential` | happened afterwards, such as a release after the body |
+| `Parallel` | happened at the same time, such as a parallel sibling |
+| `Consequence` | happened because of a cancellation |
+
+`Suppressed.Case` is an `ExitCase`: `Failed`, `Die` or `Interrupted`. At most 100 are kept per outcome; `Die.OmittedSuppressed` counts the rest. `RunAsync` attaches the suppressed failures to the rethrown exception's `Data` under `Effect<T, E, R>.SUPPRESSED_DATA_KEY`.
+
+## Which failure wins
+
+1. **Die**, from a body that failed on its own or from a release. The earliest one wins.
+2. **Interrupted**, when the caller canceled before the body ended.
+3. **The outcome the cancellation decided**: `Err(TimeoutError)` for `Timeout`, the first independent failure for `All`, the winner for `Race`.
+4. **The ordinary Ok or Err.**
+
+A failure that happens after the effect was canceled, and because of it, is only context (`Consequence`). An OCE from the effect's own cancellation is dropped. If the caller canceled and the effect then threw something other than an OCE, with no other failure to report, the result is that `Die`.
+
+| Situation | Result |
+|---|---|
+| Timeout, then the work ends with an OCE | `Err(TimeoutError)` |
+| Timeout, then a release throws | `Die`, with the timeout as context |
+| Timeout, then the work throws `ObjectDisposedException` | `Err(TimeoutError)`, with the `Die` as context |
+| `All`: A fails, and B throws when canceled | `Err(A)`, with B's `Die` as context |
+| `All`: A fails, and B dies independently before the cancellation | `Die(B)`, with `Err(A)` as context |
+| `Race`: the loser's release throws after a winner is chosen | `Die`; the winner's Ok is dropped |
+| The caller cancels while a timeout fires | `Interrupted` |
+| The caller cancels, and the work throws `IOException` | `Die` |
+| A fiber dies, and the parent's body then ends with an OCE | the fiber's `Die` |
+
+## Failures nobody sees
+
+Some failures have no outcome to travel in:
+
+- defects suppressed under an Err or Ok that reaches `RunAsync` (a `Result` cannot carry them);
+- defects suppressed under an Err that `OrElse`, `Retry`, `CatchCase` or `Attempt` handled;
+- the Err of a fiber that was never joined.
+
+These go to `EffectDiagnostics.UnobservedFailureHandler`, which by default writes to `Console.Error`:
+
+```csharp
+EffectDiagnostics.UnobservedFailureHandler = failure => logger.LogError("Unobserved failure: {Failure}", failure.Value);
+```
+
+- The handler receives a `Die` or a `Failed`.
+- `null` restores the default.
+- Exceptions thrown by the handler are ignored, and reporting never changes an outcome.
+- The handler is global, so tests that replace it cannot run in parallel.
+
+Suppressed Errs are not reported; they are dropped with the Err that handled them.

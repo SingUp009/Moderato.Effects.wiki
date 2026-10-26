@@ -1,0 +1,96 @@
+# Error unions
+
+`E` is the set of expected errors. C# 15 unions name that set:
+
+```csharp
+public record NotFound(int Id);
+public record Forbidden(string Reason);
+
+[Error]
+public partial union AppError(NotFound, Forbidden, TimeoutError);
+```
+
+`[Error]` makes the source generator implement `IUnionCase<AppError, TCase>` for each case. With it:
+
+- `scope.Run`, `scope.Get` and `scope.Acquire` in a `Scope<AppError, R>` block accept an effect whose error is just `NotFound`.
+- `effect.Widen<AppError>()` widens an `Effect<T, NotFound, R>` to `Effect<T, AppError, R>`.
+- `CatchCase` and `Timeout` can find a case inside the union.
+
+The generator only touches unions that carry the attribute. You can also implement `IUnionCase` by hand.
+
+## Matching
+
+`Err` holds the union, and a union pattern matches its case:
+
+```csharp
+var message = result switch
+{
+    Ok<Profile>(var p)              => p.Name,
+    Err<AppError>(NotFound n)       => $"no user {n.Id}",
+    Err<AppError>(Forbidden f)      => $"forbidden: {f.Reason}",
+    Err<AppError>(TimeoutError t)   => $"timed out after {t.After}",
+};
+```
+
+## Nested unions
+
+A case can itself be a union. The generator also implements the cases of cases:
+
+```csharp
+public record ConnFailed(string Host);
+public record QueryFailed(string Sql);
+public union DbError(ConnFailed, QueryFailed);
+
+[Error]
+public partial union StoreError(DbError, NotFound);   // also IUnionCase<StoreError, ConnFailed> and <StoreError, QueryFailed>
+```
+
+When two paths reach the same type (for example `DbError` and `NetError` both holding `TimeoutError`), the generator reports MEFF003 and does not generate the nested paths. A direct case still works.
+
+## Handling one case
+
+| API | Error type after | Use when |
+|---|---|---|
+| `CatchCase((NotFound nf) => ...)` | unchanged | you handle one case and keep the type |
+| `Catch<NotFound, AccessError>(nf => ...)` | the rest, `AccessError` | the case should disappear from the type |
+| `Attempt()` and `switch` | `Never` | you handle every case |
+| `OrElse(e => e switch { ... })` | any `F` you choose | you map to a different error type |
+
+### Removing a case with Catch
+
+C# cannot compute "AppError without NotFound", so you declare it with `[RestOf<E>]`:
+
+```csharp
+[Error, RestOf<AppError>]
+public partial union AccessError(Forbidden, TimeoutError);   // AppError minus NotFound
+
+Effect<Profile, AccessError, R> orGuest =
+    GetUserProfile<R>(id).Catch<NotFound, AccessError>(nf => Effect<R>.Succeed(Profile.Guest(nf.Id)));
+```
+
+Rules for a `[RestOf<E>]` union:
+
+- It holds every case of `E` except exactly one (MEFF202), and no case that `E` does not have (MEFF203).
+- The case it leaves out must be a direct case of `E`, not a case of a nested union.
+- To remove two cases, chain two `Catch` calls with two rest unions.
+
+If `F` is not a matching rest union, the compiler reports CS0315; the analyzers add a readable explanation (MEFF308, MEFF309).
+
+## Nullable cases
+
+A union stores only its value, so a nullable case holding `null`, such as `string?`, cannot be told apart from an uninitialized `default` union. The generator warns (MEFF005). Wrap the value in a record instead:
+
+```csharp
+public record Note(string? Text);
+
+[Error]
+public partial union NoteError(Note, int);
+```
+
+If you keep a nullable case and suppress the warning, `null`, and therefore `default`, belongs to that case when it is the only nullable one. With two or more nullable cases, `null` matches none of them.
+
+## Limits
+
+- Generic unions (MEFF002) and unions nested in another type (MEFF004) are not supported.
+- The target must be a `partial union` (MEFF001).
+- A keyword-named case type such as `@class` is supported.

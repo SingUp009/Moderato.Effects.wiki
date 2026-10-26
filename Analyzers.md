@@ -1,0 +1,70 @@
+# Analyzers and diagnostics
+
+The package ships its source generators and analyzers; there is nothing extra to install. Change a severity in `.editorconfig`:
+
+```ini
+dotnet_diagnostic.MEFF307.severity = warning
+```
+
+## Source generators
+
+| ID | Severity | Title | Fix |
+|---|---|---|---|
+| MEFF001 | Error | Needs a partial union | Declare the `[Error]` / `[RestOf<E>]` target as a `partial union` |
+| MEFF002 | Error | Generic types are not supported | Use a non-generic union |
+| MEFF003 | Warning | Case reachable in more than one way | Only the direct case is generated; remove one of the paths if you need the nested one |
+| MEFF004 | Error | Nested types are not supported | Move the union or environment to namespace level |
+| MEFF005 | Warning | Union case admits null | Wrap the nullable value in a record (see [Error unions](Error-unions#nullable-cases)) |
+| MEFF101 | Error | Needs a partial type | Make the `[Environment]` type `partial` |
+| MEFF102 | Error | Needs a primary constructor | Give the `[Environment]` type a primary constructor |
+| MEFF103 | Error | Service provided twice | Wrap one parameter in its own type, or use `[Expose<T>]` |
+| MEFF104 | Error | Parameter cannot be provided as that type | Use a `T` in `[Expose<T>]` that the parameter converts to |
+| MEFF201 | Error | Not a union | The `E` in `[RestOf<E>]` must be a union |
+| MEFF202 | Error | Must leave out exactly one case | The rest union holds every case of `E` but one |
+| MEFF203 | Error | Rest holds cases the union does not | Remove the cases `E` does not have |
+
+When MEFF103 or MEFF104 is reported, nothing is generated for that environment.
+
+## Gen blocks
+
+| ID | Severity | Reports | Fix |
+|---|---|---|---|
+| MEFF301 | Warning | A catch-all `catch` around scope steps, which swallows `ScopeFailure` | Add `when (ex is not ScopeFailure)`, or rethrow with `throw;` |
+| MEFF302 | Warning | `scope.Run` / `Get` / `Acquire` / `Fork` in `finally` or a catch-all `catch`, which does not run after an Err | Use `scope.Defer` or a resource for cleanup |
+| MEFF303 | Warning | The scope used in a nested function: a lambda, a local function or a nested Gen block | Use the scope only in its own block; run the nested block with `scope.Run` |
+| MEFF304 | Warning | The scope stored in a field or property, or returned | Keep the scope inside its block |
+| MEFF305 | Warning | `scope.Acquire` / `Defer` / `Fork` in a loop, which holds every resource until the block ends | Use `resource.Use` or a nested Gen block per iteration |
+| MEFF306 | Warning | `.Result`, `.Wait()` or `GetAwaiter().GetResult()`, which block the thread | `await` instead |
+| MEFF310 | Warning | `scope.Run` / `Acquire` / `Fork` not awaited at once, including storing it to await later | `await` it, or `return` it |
+
+Not reported, because they are safe:
+
+- `scope.Run` in a `catch` for a specific type, such as `catch (FormatException)`: that `catch` never catches `ScopeFailure`.
+- Passing the scope to a helper method that uses it in the same flow.
+
+## Time
+
+| ID | Severity | Reports | Fix |
+|---|---|---|---|
+| MEFF307 | Info | The system clock inside a Gen block, an `Effect<R>` factory's lambda or `Succeed`'s argument | Use `scope.Env.Resolve<TimeProvider>()` or `Effect.Sleep<R>` |
+
+The list of clock APIs is in [Time](Time#the-system-clock-inside-effects). Overloads that take a `TimeProvider` are not reported.
+
+## Catch
+
+`Catch<TCase, F>` needs `F` to be the matching `[RestOf<E>]` union. The compiler reports CS0315 otherwise, and these analyzers explain why:
+
+| ID | Severity | Reports |
+|---|---|---|
+| MEFF308 | Error | `F` is not declared `[RestOf<E>]` |
+| MEFF309 | Error | `F` leaves out a different case than `TCase` |
+
+## When to suppress
+
+Suppress a Gen block warning only where misuse is intended, for example in a test that shows the runtime stays safe:
+
+```csharp
+#pragma warning disable MEFF310
+_ = scope.Run(effect);
+#pragma warning restore MEFF310
+```

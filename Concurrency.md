@@ -1,0 +1,81 @@
+# Concurrency
+
+.NET runs work on several threads at once. The defaults are chosen for that: effects in a group run one at a time unless you ask otherwise, and nothing outlives the scope that started it.
+
+## Concurrency
+
+```csharp
+Effect.All(effects);                                          // one at a time, in order (the default)
+Effect.All(effects, Concurrency.Parallel);                    // all at once
+Effect.All(effects, Concurrency.Parallel.WithMaxDegree(4));   // at most 4 at a time
+```
+
+- `Sequential` runs on the caller's flow. It is the default (`default(Concurrency)`) because services in the environment, such as a `DbContext`, are often not thread-safe.
+- `Parallel` starts each effect on the thread pool, so one that blocks before its first `await` cannot keep the others from starting.
+- `Concurrency.Sequential.WithMaxDegree(n)` throws; a limit only applies to parallel runs.
+
+To move a single CPU-bound effect off the caller's thread, use `effect.OnThreadPool()`.
+
+## All
+
+```csharp
+Effect<(User, Settings), AppError, R> both = Effect.All(FindUser<R>(id), LoadSettings<R>(id), Concurrency.Parallel);
+Effect<User[], AppError, R> many = Effect.All(ids.Select(FindUser<R>), Concurrency.Parallel);
+```
+
+- Two to eight effects give a tuple; a sequence gives an array in input order.
+- **Fail-fast:** the first failure cancels the rest, and the result waits until they have finished, releases included.
+- The failure that started the cancellation is the result. Failures of the others caused by that cancellation are kept as context. A defect that happened independently outranks an Err (see [Failures](Failures)).
+
+### AllSettled and AllErrors
+
+| API | Type | Behavior |
+|---|---|---|
+| `Effect.AllSettled(effects)` | `Effect<Exit<T, E>[], Never, R>` | Runs every effect to the end and collects how each ended |
+| `Effect.AllErrors(effects)` | `Effect<T[], E[], R>` | Collects every error instead of stopping at the first, as input validation needs; a defect still cancels the rest |
+
+If the caller cancels and an effect turns that cancellation into an Err (for example `catch (OperationCanceledException)` followed by `scope.Fail`), `All` and `AllErrors` end with `Interrupted` and keep that Err as context. `AllSettled` collects it like any other Err.
+
+## Race
+
+```csharp
+var fastest = Effect.Race(FromPrimary<R>(key), FromReplica<R>(key));
+```
+
+| API | Takes | When both fail | A defect |
+|---|---|---|---|
+| `Race(a, b)` | the first to **succeed** | the first failure; the other is context | ends the race at once |
+| `RaceFirst(a, b)` | the first to **finish**, Ok or not | — | on the losing side still outranks the winner |
+
+The loser is canceled and awaited. If the loser's release fails, that defect outranks the winner's result, so a failing release is never dropped.
+
+## Fibers
+
+A fiber is work that runs alongside its parent. It never outlives the parent's scope: when the scope ends, the fiber is canceled and the scope waits for it.
+
+```csharp
+var fiber = await scope.Fork(Compute<R>());
+// ... other work ...
+var value = await scope.Run(fiber.Join());
+```
+
+Outside a Gen block, `effect.Fork()` is a resource: acquiring it starts the fiber, releasing it cancels and awaits it.
+
+- A **defect** in a fiber cancels the parent, which ends with that defect.
+- An **Err** shows only through `Join`, since the fiber's error type may not fit the parent's. If the fiber is never joined, its Err goes to `EffectDiagnostics.UnobservedFailureHandler`.
+- Canceling a `Join` leaves the fiber running; it is still canceled with its scope.
+- A fiber kept after its scope has ended was canceled by it; joining it then is interrupted.
+
+There is no detached fork. Work that must outlive a request belongs in a hosted service.
+
+## Using the scope in parallel
+
+A scope is used from one flow at a time. To run steps in parallel inside a Gen block, run a group:
+
+```csharp
+var (user, settings) = await scope.Run(Effect.All(FindUser<R>(id), LoadSettings<R>(id), Concurrency.Parallel));
+```
+
+## Type inference
+
+`Effect.All([an effect that cannot fail, an AppError effect])` cannot infer `E`. Give the variable or the elements a type, or run the steps in a Gen block.
