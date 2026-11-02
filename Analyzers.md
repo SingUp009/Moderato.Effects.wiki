@@ -38,6 +38,8 @@ When MEFF103 or MEFF104 is reported, nothing is generated for that environment.
 | MEFF306 | Warning | `.Result`, `.Wait()` or `GetAwaiter().GetResult()`, which block the thread | `await` instead |
 | MEFF310 | Warning | `scope.Run` / `Acquire` / `Fork` not awaited at once, including storing it to await later | `await` it, or `return` it |
 
+MEFF302, MEFF305 and MEFF310 inspect calls bound to the library's scope methods. A method-group reference or a call bound to a user extension does not trigger them; the analyzer does not follow helper implementations. The scope capture and escape checks still apply.
+
 Not reported, because they are safe:
 
 - `scope.Run` in a `catch` for a specific type, such as `catch (FormatException)`: that `catch` never catches `ScopeFailure`.
