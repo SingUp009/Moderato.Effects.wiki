@@ -40,7 +40,9 @@ When MEFF103 or MEFF104 is reported, nothing is generated for that environment.
 
 MEFF302, MEFF305 and MEFF310 inspect calls bound to the library's scope methods. A method-group reference or a call bound to a user extension does not trigger them; the analyzer does not follow helper implementations. The scope capture and escape checks still apply.
 
-MEFF310 follows the standard `ValueTask<T>.AsTask`, `Preserve` and `ConfigureAwait` adapters, and `Task<T>.ConfigureAwait`. A call bound to a custom extension with one of these names does not establish that the step was awaited, even if the extension's result is awaited.
+MEFF310 follows the standard `ValueTask<T>.AsTask`, `Preserve` and `ConfigureAwait` adapters, and `Task<T>` / `Task` `ConfigureAwait`. A call bound to a custom extension with one of these names does not establish that the step was awaited, even if the extension's result is awaited.
+
+Parentheses, `checked` / `unchecked`, null-forgiving `!`, identity casts and standard upcasts from `Task<T>` to `Task` also preserve immediate consumption. Other conversions or casts do not establish it: they can select a user awaiter that ignores the original step.
 
 MEFF306 checks direct `Result` access and calls to the supported wait methods. Taking a method-group reference, mentioning a member in `nameof`, or calling a user extension does not trigger it. The analyzer does not follow later calls through delegates or helper implementations.
 
