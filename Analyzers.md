@@ -42,6 +42,8 @@ MEFF302, MEFF305 and MEFF310 inspect calls bound to the library's scope methods.
 
 MEFF306 checks direct `Result` access and calls to the supported wait methods. Taking a method-group reference, mentioning a member in `nameof`, or calling a user extension does not trigger it. The analyzer does not follow later calls through delegates or helper implementations.
 
+A `nameof` operand does not count as scope use for MEFF301 or MEFF303: it neither runs a scope operation nor captures the scope.
+
 Not reported, because they are safe:
 
 - `scope.Run` in a `catch` for a specific type, such as `catch (FormatException)`: that `catch` never catches `ScopeFailure`.
@@ -53,7 +55,7 @@ Not reported, because they are safe:
 |---|---|---|---|
 | MEFF307 | Info | The system clock inside a Gen block, an `Effect<R>` factory's lambda or `Succeed`'s argument | Use `scope.Env.Resolve<TimeProvider>()` or `Effect.Sleep<R>` |
 
-The list of clock APIs is in [Time](Time#the-system-clock-inside-effects). Overloads that take a `TimeProvider` are not reported.
+The list of clock APIs is in [Time](Time#the-system-clock-inside-effects). Overloads that take a `TimeProvider` are not reported. A clock property mentioned only in `nameof` is not a clock read.
 
 ## Catch
 
