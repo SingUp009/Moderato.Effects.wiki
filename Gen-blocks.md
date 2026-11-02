@@ -79,11 +79,15 @@ catch (Exception ex) when (ex is not ScopeFailure) { ... }
 
 The analyzers report most of these at compile time; the runtime enforces the rest.
 
-- **Await every step** (MEFF310). A step left running when the block ends would race the block's releases. If it happens anyway, the block cancels and waits for it, and its failure is not lost.
+- **Await every step** (MEFF310). A step left running when the block ends would race the block's releases. When the body finishes, the block captures steps whose results have not been read, cancels unfinished ones and waits before releasing resources. An Err or defect from a captured step is retained even if an adapter reads it later.
 - **One flow at a time.** Using the scope from two flows at once throws `InvalidOperationException`. To run effects in parallel, use `scope.Run(Effect.All(..., Concurrency.Parallel))`.
 - **Only inside its own block.** Using it after the block has ended, or from a nested Gen block, throws `InvalidOperationException` (MEFF303, MEFF304). To fail the outer block from a nested one, run the nested block with the outer scope: `await scope.Run(inner)`.
 - **Loops.** `Acquire`, `Defer` and `Fork` on the outer scope hold every resource until the block ends (MEFF305). Use a nested Gen block or `resource.Use` per iteration.
 - **Do not block.** `.Result`, `.Wait()` and `GetAwaiter().GetResult()` block the thread (MEFF306).
+
+A defect already awaited and caught by the body stays handled, even if the step had previously been queued as unobserved.
+
+**Known issue:** an eager `AsTask` or `Preserve` adapter can read a failed source before the body finishes, even if the resulting Task is discarded. That earlier observation can still hide a defect ([#295](https://github.com/SingUp009/Moderato.Effects/issues/295)). Always await the adapter result.
 
 What is guaranteed: a block never turns an Err into Ok, at run time. That no side effect runs after an Err holds as long as `ScopeFailure` is not swallowed; the analyzers cover that part.
 
