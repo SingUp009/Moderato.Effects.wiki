@@ -55,6 +55,8 @@ The list of clock APIs is in [Time](Time#the-system-clock-inside-effects). Overl
 
 `Catch<TCase, F>` needs `F` to be the matching `[RestOf<E>]` union. The compiler reports CS0315 otherwise, and these analyzers explain why:
 
+These checks apply to the library's `Catch` method. A call bound to a user extension with the same name is not checked.
+
 | ID | Severity | Reports |
 |---|---|---|
 | MEFF308 | Error | `F` is not declared `[RestOf<E>]` |
