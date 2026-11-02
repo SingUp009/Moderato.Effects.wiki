@@ -48,6 +48,8 @@ A `nameof` operand does not count as scope use for MEFF301 or MEFF303: it neithe
 
 MEFF305 includes tuple-deconstructing `foreach` and `await foreach` loops. Use a nested Gen block per iteration when its resources should be released before the next iteration.
 
+MEFF305 checks registrations that can repeat. A `for` statement's initialization and a `foreach` or `await foreach` collection expression run once, so they do not trigger it on their own. An enclosing loop can still repeat that setup; conditions, incrementors and loop bodies remain checked.
+
 Not reported, because they are safe:
 
 - `scope.Run` in a `catch` for a specific type, such as `catch (FormatException)`: that `catch` never catches `ScopeFailure`.
