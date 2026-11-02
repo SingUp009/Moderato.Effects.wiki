@@ -63,6 +63,8 @@ if (exit is Die die)
 
 `Suppressed.Case` is an `ExitCase`: `Failed`, `Die` or `Interrupted`. At most 100 are kept per outcome; `Die.OmittedSuppressed` counts the rest. `RunAsync` attaches the suppressed failures to the rethrown exception's `Data` under `Effect<T, E, R>.SUPPRESSED_DATA_KEY`.
 
+If reading, replacing or removing that metadata fails, `RunAsync` still rethrows the original exception. The metadata failure and the context it could not attach go to `EffectDiagnostics.UnobservedFailureHandler`. Use `RunExitAsync` to receive the context directly in `Die`, without relying on `Exception.Data`.
+
 ## Which failure wins
 
 1. **Die**, from a body that failed on its own or from a release. The earliest one wins.
