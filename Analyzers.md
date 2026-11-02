@@ -46,6 +46,8 @@ MEFF306 checks direct `Result` access and calls to the supported wait methods. T
 
 A `nameof` operand does not count as scope use for MEFF301 or MEFF303: it neither runs a scope operation nor captures the scope.
 
+MEFF305 includes tuple-deconstructing `foreach` and `await foreach` loops. Use a nested Gen block per iteration when its resources should be released before the next iteration.
+
 Not reported, because they are safe:
 
 - `scope.Run` in a `catch` for a specific type, such as `catch (FormatException)`: that `catch` never catches `ScopeFailure`.
