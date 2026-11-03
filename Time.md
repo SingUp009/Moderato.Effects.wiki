@@ -31,6 +31,10 @@ Effect<Profile, AppError, R> limited = GetUserProfile<R>(id).Timeout(TimeSpan.Fr
 
 The limit follows the same range rules as `Sleep`.
 
+`TimeSpan.Zero` means the budget has already expired. It returns the timeout result without starting the effect, acquiring its resources or creating a timer, even for a constant `Succeed`. `TimeoutResult` returns `Ok(Err(TimeoutError))`; `onTimeout` runs once per execution. If the caller is already canceled, interruption wins and the mapper is not called. `Sleep(TimeSpan.Zero)` still succeeds immediately, and `Timeout.InfiniteTimeSpan` disables the deadline.
+
+This skips execution, not construction: any ordinary C# expression evaluated before you built the description has already run. A completed `Task` also differs from an effect description: its work has already finished, whereas a lazy effect has not been started by this run.
+
 ### Timeouts are cooperative
 
 On timeout, the effect is canceled, and the result waits until the effect and its releases have finished. Work that ignores its token is not cut short.
