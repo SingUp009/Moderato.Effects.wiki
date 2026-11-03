@@ -11,7 +11,7 @@
 
 - Write `Fail`'s type argument: `Effect<R>.Fail<AppError>(new NotFound(id))`.
 - When the branches of a conditional return different effect types, write the result type: `AndThen<int>(...)`.
-- `Effect.All` over effects with `Never` and with `AppError` errors cannot infer `E`; give the type.
+- `Effect.All` over effects with `Never` and with `AppError` errors cannot infer `E`; specify its type arguments or type its input collection (see [Type inference](Concurrency#type-inference)). Typing only the result variable does not help.
 - Steps with different error types do not combine in LINQ; use `Widen<F>()` or a Gen block.
 
 ## Timeouts do not stop work

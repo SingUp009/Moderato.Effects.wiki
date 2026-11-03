@@ -84,4 +84,4 @@ attempt.AndThen<int>(n => n > 0 ? Effect<R>.Succeed(n) : Effect<R>.Fail<AppError
 
   With `<int>`, both branches convert to `Effect<int, AppError, R>`. Without it the call does not compile (CS0411).
 - A `Result<T, E>` converts to `Effect<T, E, R>` where the target type is known. Where inference is needed, use `Effect<R>.FromResult(result)`.
-- `Effect.All([an effect that cannot fail, an AppError effect])` cannot infer `E`. Give the variable a type, or use `scope.Run` in a Gen block.
+- When mixing `Never` and another error type in `Effect.All`, specify its type arguments or give its input collection a common element type. Typing only the result variable does not help. See [Type inference](Concurrency#type-inference), or use `scope.Run` in a Gen block.

@@ -82,4 +82,15 @@ var (user, settings) = await scope.Run(Effect.All(FindUser<R>(id), LoadSettings<
 
 ## Type inference
 
-`Effect.All([an effect that cannot fail, an AppError effect])` cannot infer `E`. Give the variable or the elements a type, or run the steps in a Gen block.
+`Effect.All([an effect that cannot fail, an AppError effect])` cannot infer `E`. Specify the type arguments, such as `Effect.All<int, AppError, R>([pure, fallible])`, or give the input collection a common element type:
+
+```csharp
+Effect<int, string, EmptyEnvironment>[] steps =
+[
+    Effect<EmptyEnvironment>.Succeed(1),
+    Effect<EmptyEnvironment>.Fail("unavailable")
+];
+var grouped = Effect.All(steps);
+```
+
+Typing only the result variable does not help method type inference. A Gen block is another way to combine steps with different error types.
