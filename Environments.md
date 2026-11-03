@@ -35,6 +35,8 @@ public sealed partial record TestEnv([Expose<TimeProvider>] FakeTimeProvider Clo
 
 `IHas<T>` is invariant, so a `FakeTimeProvider` parameter would otherwise only satisfy `IHas<FakeTimeProvider>`. The test keeps the concrete type, so it can still call `Advance`. If the parameter cannot be converted to `T`, the generator reports MEFF104.
 
+The exposed service type must be unambiguously available by its global name (MEFF009). A parameter available only through `extern alias` can still expose a globally accessible interface through `[Expose<T>]`; the generated code names `T`, not the parameter type.
+
 ## Keeping constraints short
 
 When a low-level effect gains a dependency, every caller's `where` clause would change. Two patterns avoid that:
