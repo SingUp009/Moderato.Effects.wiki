@@ -28,6 +28,8 @@ var message = exit switch
 
 An `OperationCanceledException` thrown by ordinary effect code becomes `Interrupted` when that execution's token is canceled. With an uncanceled token, it is a defect. A library operation can also return interruption directly: joining a fiber whose owning scope has ended returns `Interrupted`, even when the current caller's token is not canceled.
 
+`Interrupted`, including the `ExitCase` passed to a release, does not tell you whether an external operation completed before cancellation was observed. Retry only work that is [safe to repeat](Retry-and-repeat#idempotency).
+
 | Cancellation from | Result |
 |---|---|
 | the caller's token (including app shutdown linked to it) | `Interrupted` |
