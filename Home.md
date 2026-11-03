@@ -4,7 +4,7 @@ An effect system for C# on .NET 11 and C# 15 unions, modeled on [Effect](https:/
 
 `Effect<T, E, R>` is a lazy description of work. It succeeds with `T`, fails with an expected error `E`, and needs an environment `R`. Nothing runs until you run it, and every run starts over, so time limits, retries and concurrency compose like ordinary operators.
 
-> **Preview:** .NET 11 is in preview, and so is this library.
+> **Preview:** .NET 11 is in preview, and so is this library. This guide follows main; the [Unreleased changelog](https://github.com/SingUp009/Moderato.Effects/blob/main/CHANGELOG.md) can describe fixes newer than the published package.
 
 ## Guide
 

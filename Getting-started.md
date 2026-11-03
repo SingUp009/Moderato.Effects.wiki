@@ -7,7 +7,7 @@
 
 The package includes its source generators and analyzers. The library is Native AOT compatible.
 
-```
+```bash
 dotnet new console --framework net11.0
 dotnet add package Moderato.Effects --version 0.1.0-preview.2
 ```

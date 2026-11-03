@@ -49,6 +49,10 @@ When two paths reach the same type (for example `DbError` and `NetError` both ho
 
 A transitive union is a source `union` declaration or a type marked `[System.Runtime.CompilerServices.Union]`. A class or struct that only implements runtime `IUnion` is an ordinary, opaque case; its constructors do not become transitive cases.
 
+Custom unions that use a nested `IUnionMembers` provider are supported too. Their cases come from its public static one-argument `Create` factories, including inherited factories, with no method type parameters; the union type's own constructors do not define cases in this form. See the [C# provider contract](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/union#union-member-providers).
+
+Widening uses an implicit C# conversion at each union layer, so custom constructors and factories run as they do in handwritten C#. For runtime failure reports, see [error presentation](Failures#suppressed-failures).
+
 ## Overlapping case types
 
 Automatic conversions need to distinguish each direct case. C# unions store their value, without retaining which constructor you selected. With cases `BaseError` and `DerivedError`, a derived value also matches the base pattern. Reordering the cases cannot make removing one of them unambiguous.

@@ -66,6 +66,8 @@ if (exit is Die die)
 
 Separate throws of the same exception instance are separate failures. A child's failure propagated through `Join` is counted once; if the parent's body throws that exception again in a separate operation, its failure is also kept as context.
 
+Failure presentation unwraps errors through the runtime `System.Runtime.CompilerServices.IUnion` interface. A custom `[Union]` type that only implements an `IUnionMembers` provider stays as the error object in `Failed`; its payload remains available through typed matching. Implement `IUnion` as well when runtime reports should expose the contained case.
+
 When cleanup or diagnostics needs to unwrap an error union, a throwing getter or a reference cycle produces a `Die` that keeps the unreadable error as context. Registered cleanup still runs. Finite chains have no fixed depth limit, and each getter is read once during this projection.
 
 If reading, replacing or removing that metadata fails, `RunAsync` still rethrows the original exception. The metadata failure and the context it could not attach go to `EffectDiagnostics.UnobservedFailureHandler`. Use `RunExitAsync` to receive the context directly in `Die`, without relying on `Exception.Data`.
