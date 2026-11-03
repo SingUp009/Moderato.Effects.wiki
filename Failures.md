@@ -6,7 +6,7 @@
 |---|---|---|
 | **Err** | an expected error, in `E` | `Err<E>` in the `Result` |
 | **Die** | a bug: an exception the effect did not turn into an Err | thrown by `RunAsync` |
-| **Interrupted** | an execution was interrupted, including caller cancellation or joining a canceled fiber | `OperationCanceledException` from `RunAsync` |
+| **Interrupted** | an execution was interrupted, including caller cancellation or propagating a fiber's interruption | `OperationCanceledException` from `RunAsync` |
 
 `RunExitAsync` returns all four outcomes as values, without throwing:
 
@@ -26,7 +26,7 @@ var message = exit switch
 
 ## What counts as Interrupted
 
-An `OperationCanceledException` thrown by ordinary effect code becomes `Interrupted` when that execution's token is canceled. With an uncanceled token, it is a defect. A library operation can also return interruption directly: joining a fiber whose owning scope has ended returns `Interrupted`, even when the current caller's token is not canceled.
+An `OperationCanceledException` thrown by ordinary effect code becomes `Interrupted` when that execution's token is canceled. With an uncanceled token, it is a defect. A library operation can also propagate interruption: `Join` can return a fiber's `Interrupted` even when the joining execution's token is not canceled.
 
 `Interrupted`, including the `ExitCase` passed to a release, does not tell you whether an external operation completed before cancellation was observed. Retry only work that is [safe to repeat](Retry-and-repeat#idempotency).
 
@@ -37,7 +37,7 @@ An `OperationCanceledException` thrown by ordinary effect code becomes `Interrup
 | a `Race` loser, an `All` sibling, the children of an ended scope | not visible from outside |
 | another token's OCE (such as `HttpClient`'s timeout) while the caller's token is not canceled | `Die` (wrap it with `Try` to make it an Err) |
 | any OCE while the caller's token is canceled | `Interrupted`, see [Caveats](Caveats) |
-| joining a fiber after its owning scope has ended | `Interrupted`, even if the current caller has not canceled |
+| joining a fiber that ended with `Interrupted` | `Interrupted`, even if the current caller has not canceled |
 | a fiber's defect that cancels its parent | the fiber's `Die` |
 
 Some APIs throw `ObjectDisposedException` or `IOException` instead of an OCE when canceled. That is a `Die` by design, so a shutdown can log errors.
@@ -48,7 +48,7 @@ Some APIs throw `ObjectDisposedException` or `IOException` instead of an OCE whe
 
 ## Suppressed failures
 
-Concurrency, releases and timeouts can produce several failures at once. The result has one primary failure; the others are kept as context in `Die.Suppressed`:
+Concurrency, releases and timeouts can produce several failures at once. The result has one primary failure. A primary `Die` exposes the other failures as context in `Die.Suppressed`:
 
 ```csharp
 if (exit is Die die)
@@ -89,7 +89,7 @@ A failure classified as a consequence of cancellation is only context (`Conseque
 |---|---|
 | Timeout, then the work ends with an OCE | `Err(TimeoutError)` |
 | Timeout, then a release throws | `Die`, with the timeout as context |
-| Timeout, then the work throws `ObjectDisposedException` | `Err(TimeoutError)`, with the `Die` as context |
+| Timeout, then the work throws `ObjectDisposedException` | `Err(TimeoutError)`; the suppressed `Die` is [reported to diagnostics](#failures-nobody-sees) |
 | `All`: A fails, and B throws when canceled | `Err(A)`, with B's `Die` as context |
 | `All`: A fails, and B dies independently before the cancellation | `Die(B)`, with `Err(A)` as context |
 | `Race`: the loser's release throws after a winner is chosen | `Die`; the winner's Ok is dropped |

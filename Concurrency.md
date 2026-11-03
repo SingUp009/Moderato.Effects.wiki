@@ -70,7 +70,7 @@ Outside a Gen block, `effect.Fork()` is a resource: acquiring it starts the fibe
 - A **defect** in a fiber cancels the parent, which ends with that defect.
 - An **Err** shows only through `Join`, since the fiber's error type may not fit the parent's. If the fiber is never joined, its Err goes to `EffectDiagnostics.UnobservedFailureHandler`.
 - Canceling a `Join` leaves the fiber running; it is still canceled with its scope.
-- A fiber kept after its scope has ended was canceled by it; joining it then is interrupted.
+- Closing a scope does not turn an already completed success into interruption. `Join` can still return that value; if the fiber ended with `Interrupted`, it propagates that outcome even when the joining caller has not canceled.
 
 There is no detached fork. Work that must outlive a request belongs in a hosted service.
 
