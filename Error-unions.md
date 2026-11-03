@@ -47,6 +47,8 @@ public partial union StoreError(DbError, NotFound);   // also IUnionCase<StoreEr
 
 When two paths reach the same type (for example `DbError` and `NetError` both holding `TimeoutError`), the generator reports MEFF003 and does not generate the nested paths. A direct case still works.
 
+Recursive traversal compares constructed types: `Inner<object>` and `Inner<dynamic>`, or tuples differing only in element names, count as the same type. Different type arguments can expose different cases, so revisiting the same generic definition does not by itself stop traversal. Ordinary self/copy constructors are excluded; a self case declared by a member-provider factory remains a case.
+
 A transitive union is a source `union` declaration or a type marked `[System.Runtime.CompilerServices.Union]`. A class or struct that only implements runtime `IUnion` is an ordinary, opaque case; its constructors do not become transitive cases.
 
 Custom unions that use a nested `IUnionMembers` provider are supported too. Their cases come from its public static one-argument `Create` factories, including inherited factories, with no method type parameters; the union type's own constructors do not define cases in this form. See the [C# provider contract](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/union#union-member-providers).
