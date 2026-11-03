@@ -48,8 +48,8 @@ return user ?? throw scope.Fail(new NotFound(id));
 
 When an Err appears, the scope throws a `ScopeFailure` to unwind the block. `finally` blocks and `using` declarations still run, and the block's result is that Err.
 
-- The first Err is always the result. Even if code catches the `ScopeFailure` and returns normally, the block does not become Ok.
-- After an Err, every later `Run`, `Get`, `Acquire` and `Fork` ends the block again at once, so no further side effects run.
+- The scope keeps the first Err. Catching its `ScopeFailure` and returning normally cannot turn it into Ok. Other failures are combined using the [failure precedence rules](Failures#which-failure-wins).
+- After an Err, every later `Run`, `Get`, `Acquire` and `Fork` ends the block again at once, without executing that step's work.
 - So `scope.Run` inside `finally` does not run after an Err (MEFF302). Write cleanup with `scope.Defer` or a resource:
 
 ```csharp
@@ -63,7 +63,7 @@ Release actions run when the block ends, in reverse order of registration, and r
 
 The lambda is ordinary C#. You do not need `try`/`catch` for expected errors, but you may write it.
 
-- An exception from ordinary code is a defect (`Die`). To make it an expected error, wrap the call: `scope.Get(Result.Try(...))` or `await scope.Run(Effect<R>.TryAsync(...))`.
+- An exception from ordinary code is a [defect](Failures) (`Die`). To make it an expected error, wrap the call: `scope.Get(Result.Try(...))` or `await scope.Run(Effect<R>.TryAsync(...))`.
 - A `catch` for a specific type, such as `catch (JsonException)`, is safe.
 - A catch-all `catch` would also catch `ScopeFailure`. Filter it out (MEFF301):
 
