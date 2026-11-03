@@ -38,6 +38,8 @@ If the caller cancels and an effect turns that cancellation into an Err (for exa
 
 An interrupted child does not always mean the caller canceled: joining a fiber whose scope has ended can also return `Interrupted`. `AllErrors` returns `Interrupted` rather than a partial validation result in that case, unless a defect takes priority. `AllSettled` can represent it directly: with an uncanceled caller, it succeeds with an `Exit[]` containing that child's `Interrupted`. If caller cancellation leaves children unrun or interrupted, the group itself is interrupted.
 
+`AllSettled` also keeps a child's `Die` as an array element; that defect does not by itself make the group die. If the group instead ends interrupted, child defects remain as context and are reported to `EffectDiagnostics.UnobservedFailureHandler` when `RunAsync` or `RunExitAsync` exposes that interruption.
+
 ## Race
 
 ```csharp
