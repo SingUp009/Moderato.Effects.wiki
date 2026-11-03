@@ -111,3 +111,5 @@ EffectDiagnostics.UnobservedFailureHandler = failure => logger.LogError("Unobser
 - The handler is global, so tests that replace it cannot run in parallel.
 
 Suppressed Errs are not reported; they are dropped with the Err that handled them.
+
+A defect already transferred from a scope step to a Task before Gen's body snapshot follows normal Task observation rules instead of this handler. Await the adapter's result; see [ValueTask adapters and failure ownership](Gen-blocks#valuetask-adapters-and-failure-ownership).

@@ -79,7 +79,7 @@ catch (Exception ex) when (ex is not ScopeFailure) { ... }
 
 The analyzers report most of these at compile time; the runtime enforces the rest.
 
-- **Await every step** (MEFF310). A step left running when the block ends would race the block's releases. When the body finishes, the block captures steps whose results have not been read, cancels unfinished ones and waits before releasing resources. An Err or defect from a captured step is retained even if an adapter reads it later.
+- **Await every step** (MEFF310). When the body finishes, the block captures steps whose original ValueTask result has not been read, cancels unfinished ones and waits before releasing resources. An Err or defect from a captured step is retained even if an adapter reads it later. This is a cleanup guarantee, not a detector for every missing await; see the adapter rules below.
 - **One flow at a time.** Using the scope from two flows at once throws `InvalidOperationException`. To run effects in parallel, use `scope.Run(Effect.All(..., Concurrency.Parallel))`.
 - **Only inside its own block.** Using it after the block has ended, or from a nested Gen block, throws `InvalidOperationException` (MEFF303, MEFF304). To fail the outer block from a nested one, run the nested block with the outer scope: `await scope.Run(inner)`.
 - **Loops.** `Acquire`, `Defer` and `Fork` on the outer scope hold every resource until the block ends (MEFF305). Use a nested Gen block or `resource.Use` per iteration.
@@ -87,9 +87,23 @@ The analyzers report most of these at compile time; the runtime enforces the res
 
 A defect already awaited and caught by the body stays handled, even if the step had previously been queued as unobserved.
 
-**Known issue:** an eager `AsTask` or `Preserve` adapter can read a failed source before the body finishes, even if the resulting Task is discarded. That earlier observation can still hide a defect ([#295](https://github.com/SingUp009/Moderato.Effects/issues/295)). Always await the adapter result.
+What is guaranteed: a block never turns an Err into Ok, at run time. That no side effect runs after an Err holds as long as `ScopeFailure` is not swallowed; the analyzers help identify common misuses.
 
-What is guaranteed: a block never turns an Err into Ok, at run time. That no side effect runs after an Err holds as long as `ScopeFailure` is not swallowed; the analyzers cover that part.
+These lifetime guarantees cover work started through scope methods. Ordinary asynchronous calls in the lambda remain ordinary C#: await their returned tasks too.
+
+## ValueTask adapters and failure ownership
+
+`AsTask` and `Preserve` can consume a step's ValueTask result before your code awaits the resulting Task. Always await that result inside the Gen body:
+
+```csharp
+var value = await scope.Run(effect).AsTask();
+```
+
+If an adapter consumes a defect before the body ends, the exception remains on its faulted Task. Gen can return Ok, and `EffectDiagnostics.UnobservedFailureHandler` does not receive that transferred exception. You must await the Task to handle it. Expected errors are different: the scope records an Err independently, so an adapter cannot turn it into Ok.
+
+If the original result is still unread when the body ends, Gen captures it for cleanup. An adapter reading it afterwards does not remove the captured failure. The timing distinction is another reason to await each step immediately.
+
+An abandoned faulted Task can raise the standard `TaskScheduler.UnobservedTaskException` event during finalization. That depends on GC timing; it is a fallback, not reliable error handling. MEFF310 is a Warning by default. Promote it to Error in applications that should reject this misuse in CI; see [Adopting in an application](Adopting-in-an-application#choose-and-pin-a-version).
 
 ## Threads
 

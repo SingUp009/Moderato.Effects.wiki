@@ -30,7 +30,7 @@ Retry only operations that are safe to repeat. A timed-out write may have commit
 
 Handle every expected error at the boundary and log defects with their suppressed failure context. Install `EffectDiagnostics.UnobservedFailureHandler` once during startup if your application uses a structured logger. The handler is global; replacing it per request would affect unrelated runs.
 
-Await scope steps and their `AsTask` or `Preserve` results. Adapting a step is not the same as awaiting it; the [known eager-adapter limitation](Gen-blocks#rules-for-the-scope) means a discarded adapter can hide a defect.
+Await scope steps and their `AsTask` or `Preserve` results. Adapting a step is not the same as awaiting it: an adapter can transfer its exception to a Task before Gen captures unread results. That Task then follows the standard .NET observation rules, including a GC-dependent fallback for unobserved exceptions. See [ValueTask adapters and failure ownership](Gen-blocks#valuetask-adapters-and-failure-ownership).
 
 ## Test the behavior your application needs
 

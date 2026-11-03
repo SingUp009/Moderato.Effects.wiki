@@ -75,7 +75,7 @@ What the library does guarantee within a run:
 
 - each acquired resource and each `Defer` action is released once, and a failing release is not retried;
 - the first cancellation reason wins, and later ones are ignored;
-- observed failures follow the shared [precedence and diagnostic rules](Failures). Await every scope step, including adapter results (see the [known adapter limitation](Gen-blocks#rules-for-the-scope)).
+- observed failures follow the shared [precedence and diagnostic rules](Failures). Await every scope step, including [adapter results](Gen-blocks#valuetask-adapters-and-failure-ownership).
 
 ## Retry with a policy
 
