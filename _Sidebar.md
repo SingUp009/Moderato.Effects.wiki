@@ -12,3 +12,4 @@
 - [Failures](Failures)
 - [Analyzers and diagnostics](Analyzers)
 - [Caveats](Caveats)
+- [Adopting in an application](Adopting-in-an-application)

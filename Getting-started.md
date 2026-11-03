@@ -2,26 +2,36 @@
 
 ## Requirements
 
-- .NET 11 SDK (`11.0.100-rc.2` or later), targeting `net11.0`
-- C# 15
+- .NET 11 SDK, targeting `net11.0`. The repository pins `11.0.100-rc.2.26504.105` in `global.json`.
+- C# 15 union support. With that preview SDK, set `<LangVersion>preview</LangVersion>` in the project file.
 
 The package includes its source generators and analyzers. The library is Native AOT compatible.
 
 ```
-dotnet add package Moderato.Effects --prerelease
+dotnet new console --framework net11.0
+dotnet add package Moderato.Effects --version 0.1.0-preview.2
 ```
 
-## A first effect
+The guide follows `main`, which can include fixes newer than the published package. Check the [changelog](https://github.com/SingUp009/Moderato.Effects/blob/main/CHANGELOG.md) when choosing a version, and pin the SDK and package version in your application.
+
+## A complete first program
+
+Replace `Program.cs` with this code, then run `dotnet run`:
 
 ```csharp
 using Moderato.Effects;
 using Moderato.Results;
 
-public record NotFound(int Id);
-public record Forbidden(string Reason);
-
-[Error]
-public partial union AppError(NotFound, Forbidden);
+foreach (var id in new[] { 1, 0 })
+{
+    Result<string, AppError> result = await Greet(id).RunAsync(CancellationToken.None);
+    Console.WriteLine(result switch
+    {
+        Ok<string>(var text)       => text,
+        Err<AppError>(NotFound n)  => $"no user {n.Id}",
+        Err<AppError>(Forbidden f) => $"forbidden: {f.Reason}",
+    });
+}
 
 static Effect<string, AppError, EmptyEnvironment> Greet(int id) =>
     Scope<AppError, EmptyEnvironment>.Gen(async scope =>
@@ -30,7 +40,15 @@ static Effect<string, AppError, EmptyEnvironment> Greet(int id) =>
         await Task.Yield();
         return $"hello {id}";
     });
+
+public record NotFound(int Id);
+public record Forbidden(string Reason);
+
+[Error]
+public partial union AppError(NotFound, Forbidden);
 ```
+
+The output is `hello 1`, followed by `no user 0`. Both results are handled explicitly.
 
 - `Effect<string, AppError, EmptyEnvironment>` succeeds with a `string`, fails with an `AppError` and needs no services.
 - `[Error]` lets a case such as `NotFound` stand in for the whole `AppError` union (see [Error unions](Error-unions)).
@@ -58,11 +76,13 @@ var message = result switch
 
 An effect that needs `EmptyEnvironment` or `DefaultEnvironment` can be run without passing an environment. Any other effect takes its environment as the first argument: `effect.RunAsync(env, cancellationToken)`.
 
-You do not need `try`/`catch` around a run. Expected errors come back as `Err`. Only bugs (`Die`) and the caller's cancellation (`Interrupted`) are thrown, and those belong to the outermost layer of the application, such as middleware. See [Failures](Failures).
+Expected errors come back as `Err`; they do not need `try`/`catch`. `RunAsync` can still throw defects and `OperationCanceledException`. Handle those at your application's boundary, such as middleware or a worker loop, or use `RunExitAsync` to inspect them as values. See [Failures](Failures).
 
 ## Effects compose
 
 Because an effect is only a description, you can add a time limit, retries or concurrency from the outside:
+
+The following fragment assumes your own `GetUserProfile`, `AppEnv` and an error union containing `TimeoutError`:
 
 ```csharp
 var result = await GetUserProfile<AppEnv>(id)

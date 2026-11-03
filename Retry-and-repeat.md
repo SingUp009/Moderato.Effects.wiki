@@ -75,7 +75,7 @@ What the library does guarantee within a run:
 
 - each acquired resource and each `Defer` action is released once, and a failing release is not retried;
 - the first cancellation reason wins, and later ones are ignored;
-- a failure is reported once, either in the result or to `EffectDiagnostics.UnobservedFailureHandler`.
+- observed failures follow the shared [precedence and diagnostic rules](Failures). Await every scope step, including adapter results (see the [known adapter limitation](Gen-blocks#rules-for-the-scope)).
 
 ## Retry with a policy
 
@@ -92,7 +92,7 @@ effect.Retry((RetryContext<AppError> ctx) => ctx.Gen<R>(async scope =>
 ```
 
 - The policy is an `Effect<bool, Never, R>`: `true` tries again, `false` stops. It does its own waiting.
-- A policy cannot fail, so its Gen block is `Scope<Never, R>`; `ctx.Gen<R>(...)` is the shorthand.
+- A policy cannot return an expected error, so its Gen block is `Scope<Never, R>`; `ctx.Gen<R>(...)` is the shorthand. It can still die or be interrupted.
 - `ctx.Attempt` counts the attempts so far, the failed one included (1 after the first failure).
 - If the policy itself dies or is interrupted, for example while waiting, that is the result, with the last Err as context.
 

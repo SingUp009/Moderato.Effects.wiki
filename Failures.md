@@ -6,7 +6,7 @@
 |---|---|---|
 | **Err** | an expected error, in `E` | `Err<E>` in the `Result` |
 | **Die** | a bug: an exception the effect did not turn into an Err | thrown by `RunAsync` |
-| **Interrupted** | the caller canceled | `OperationCanceledException` from `RunAsync` |
+| **Interrupted** | an execution was interrupted, including caller cancellation or joining a canceled fiber | `OperationCanceledException` from `RunAsync` |
 
 `RunExitAsync` returns all four outcomes as values, without throwing:
 
@@ -26,7 +26,7 @@ var message = exit switch
 
 ## What counts as Interrupted
 
-An effect is `Interrupted` only when **the caller's token was canceled and the effect ended with an `OperationCanceledException`**.
+An `OperationCanceledException` thrown by ordinary effect code becomes `Interrupted` when that execution's token is canceled. With an uncanceled token, it is a defect. A library operation can also return interruption directly: joining a fiber whose owning scope has ended returns `Interrupted`, even when the current caller's token is not canceled.
 
 | Cancellation from | Result |
 |---|---|
@@ -35,6 +35,7 @@ An effect is `Interrupted` only when **the caller's token was canceled and the e
 | a `Race` loser, an `All` sibling, the children of an ended scope | not visible from outside |
 | another token's OCE (such as `HttpClient`'s timeout) while the caller's token is not canceled | `Die` (wrap it with `Try` to make it an Err) |
 | any OCE while the caller's token is canceled | `Interrupted`, see [Caveats](Caveats) |
+| joining a fiber after its owning scope has ended | `Interrupted`, even if the current caller has not canceled |
 | a fiber's defect that cancels its parent | the fiber's `Die` |
 
 Some APIs throw `ObjectDisposedException` or `IOException` instead of an OCE when canceled. That is a `Die` by design, so a shutdown can log errors.
@@ -62,6 +63,10 @@ if (exit is Die die)
 | `Consequence` | happened because of a cancellation |
 
 `Suppressed.Case` is an `ExitCase`: `Failed`, `Die` or `Interrupted`. At most 100 are kept per outcome; `Die.OmittedSuppressed` counts the rest. `RunAsync` attaches the suppressed failures to the rethrown exception's `Data` under `Effect<T, E, R>.SUPPRESSED_DATA_KEY`.
+
+Separate throws of the same exception instance are separate failures. A child's failure propagated through `Join` is counted once; if the parent's body throws that exception again in a separate operation, its failure is also kept as context.
+
+When cleanup or diagnostics needs to unwrap an error union, a throwing getter or a reference cycle produces a `Die` that keeps the unreadable error as context. Registered cleanup still runs. Finite chains have no fixed depth limit, and each getter is read once during this projection.
 
 If reading, replacing or removing that metadata fails, `RunAsync` still rethrows the original exception. The metadata failure and the context it could not attach go to `EffectDiagnostics.UnobservedFailureHandler`. Use `RunExitAsync` to receive the context directly in `Die`, without relying on `Exception.Data`.
 

@@ -99,4 +99,6 @@ app.MapGet("/users/{id}", async (int id, AppEnv env, CancellationToken ct) =>
 
 ## Thread safety
 
-Put thread-safe services or factories in the environment. Effects run one at a time by default, which keeps services that are not thread-safe safe. The library's own use of the environment's `Random` is safe even if the instance is not thread-safe (see [Retry and repeat](Retry-and-repeat)).
+Sequential execution keeps children within one group from using a service concurrently. It does not serialize separate runs: two callers running effects with the same environment can still use its services at the same time. Match service lifetimes to the run, or use thread-safe services or factories when the environment is shared.
+
+The library's own use of the environment's `Random` is safe even if the instance is not thread-safe (see [Retry and repeat](Retry-and-repeat)).

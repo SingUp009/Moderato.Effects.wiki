@@ -47,6 +47,8 @@ public partial union StoreError(DbError, NotFound);   // also IUnionCase<StoreEr
 
 When two paths reach the same type (for example `DbError` and `NetError` both holding `TimeoutError`), the generator reports MEFF003 and does not generate the nested paths. A direct case still works.
 
+A transitive union is a source `union` declaration or a type marked `[System.Runtime.CompilerServices.Union]`. A class or struct that only implements runtime `IUnion` is an ordinary, opaque case; its constructors do not become transitive cases.
+
 ## Handling one case
 
 | API | Error type after | Use when |
@@ -91,6 +93,7 @@ If you keep a nullable case and suppress the warning, `null`, and therefore `def
 
 ## Limits
 
-- Generic unions (MEFF002) and unions nested in another type (MEFF004) are not supported.
+- Generic attributed targets (MEFF002) and targets nested in another type (MEFF004) are not supported. A non-generic target can contain closed generic union cases.
 - The target must be a `partial union` (MEFF001).
 - A keyword-named case type such as `@class` is supported.
+- Generation and Catch analysis have a resource budget: 4,096 case-path segments per analysis and 256 nodes per type expression. A single path of 90 cases already costs 4,095 segments; additional branches use the same budget. MEFF007 stops the whole target rather than silently omitting conversions. Finite types can exceed the budget too. Simplify the graph or implement the interfaces manually.

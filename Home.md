@@ -20,6 +20,7 @@ An effect system for C# on .NET 11 and C# 15 unions, modeled on [Effect](https:/
 10. [Failures](Failures): `Exit`, defects, interruption and suppressed failures
 11. [Analyzers and diagnostics](Analyzers): MEFF001 to MEFF310
 12. [Caveats](Caveats): limits and known issues
+13. [Adopting in an application](Adopting-in-an-application): versions, boundaries, service lifetimes and tests
 
 ## At a glance
 
@@ -29,7 +30,7 @@ An effect system for C# on .NET 11 and C# 15 unions, modeled on [Effect](https:/
 | `Scope<E, R>` | The handle a Gen block runs effects with |
 | `Resource<T, E, R>` | A value that is released after use |
 | `Exit<T, E>` | How a run ended: `Ok`, `Err`, `Die` or `Interrupted` |
-| `Never` | A type with no values: an `Effect<T, Never, R>` cannot fail |
+| `Never` | A type with no values: an `Effect<T, Never, R>` cannot return an expected error; it can still die or be interrupted |
 | `IHas<T>` | An environment that provides `T` |
 
 `Result<T, E>`, `Ok<T>`, `Err<E>` and `Unit` come from [Moderato.Results](https://github.com/SingUp009/Moderato.Results).

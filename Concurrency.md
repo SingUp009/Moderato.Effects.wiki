@@ -36,6 +36,8 @@ Effect<User[], AppError, R> many = Effect.All(ids.Select(FindUser<R>), Concurren
 
 If the caller cancels and an effect turns that cancellation into an Err (for example `catch (OperationCanceledException)` followed by `scope.Fail`), `All` and `AllErrors` end with `Interrupted` and keep that Err as context. `AllSettled` collects it like any other Err.
 
+An interrupted child does not always mean the caller canceled: joining a fiber whose scope has ended can also return `Interrupted`. `AllErrors` returns `Interrupted` rather than a partial validation result in that case, unless a defect takes priority. `AllSettled` can represent it directly: with an uncanceled caller, it succeeds with an `Exit[]` containing that child's `Interrupted`. If caller cancellation leaves children unrun or interrupted, the group itself is interrupted.
+
 ## Race
 
 ```csharp

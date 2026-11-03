@@ -41,12 +41,15 @@ var both =
 
 `Map` transforms the value; the release still receives the original. A resource that cannot fail (`Never`) mixes with resources of any error type, and converts implicitly to one.
 
+Deep `Map`, `AndThen` and LINQ composition uses the same iterative executor as effects, including resources returned dynamically by a binder. `Use` and `scope.Acquire` preserve reverse release order. Deep execution needs per-run continuation storage; construction and execution allocations are separate costs.
+
 ## Release rules
 
 - Releases run in reverse order of acquisition, also for resources acquired in parallel.
 - A release runs with an uncanceled token, since a canceled token would stop a rollback.
 - The release is registered as soon as the value exists, before anything checks the token, so a cancellation right after acquisition cannot leak it.
-- If a release throws, the remaining releases still run. A release failure is a defect (`Die`) and outranks the use's own result (see [Failures](Failures)).
+- If a release throws, the remaining releases still run. A release failure is a defect (`Die`); body and release failures are combined using the priority rules in [Failures](Failures).
+- A release that returns `Interrupted` despite its uncanceled token did not complete. It becomes a `Die` with `InvalidOperationException`; all remaining releases still run.
 - The `ExitCase` is fixed when the use ends. A release that fails does not change what later releases see. If one resource must commit before another releases, express that with the order you acquire them in.
 
 The `ExitCase` makes commit-or-rollback simple:

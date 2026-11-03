@@ -5,6 +5,7 @@
 .NET 11 and C# 15 unions are in preview, and so is this library. Breaking changes are listed first in the [changelog](https://github.com/SingUp009/Moderato.Effects/blob/main/CHANGELOG.md).
 
 - The .NET 11 RC2 compiler can wrongly report CS8655 on a `switch` over an `Exit` when a call in a loop passes `default` for a `CancellationToken`. Pass the token explicitly.
+- Pin the SDK and package version. This guide follows `main`; a fix described here can be newer than a published package. Check the changelog before relying on it.
 
 ## Type inference
 
@@ -31,6 +32,7 @@ Running an effect again runs its side effects again. `Retry`, `Repeat` and a sec
 ## Gen blocks
 
 - Variables captured from outside the lambda are shared by every run, including retries.
+- `AsyncLocal` and other ambient state can depend on async boundaries. See [reassociating effects](Operators#reassociating-effects) before regrouping callbacks that read or write it.
 - Catching `ScopeFailure` and continuing cannot turn the block's Err into Ok, but plain code after the `catch` still runs. MEFF301 reports such a `catch`.
 - A step that is not awaited and ignores cancellation delays the end of the block until it finishes. This is intentional, so that nothing outlives the block.
 
@@ -42,7 +44,7 @@ Running an effect again runs its side effects again. `Retry`, `Repeat` and a sec
 ## Unions
 
 - A nullable case holding `null` and an uninitialized `default` union are the same value (MEFF005).
-- Generic unions and unions declared inside another type are not supported.
+- Generic attributed targets and targets declared inside another type are not supported. Closed generic union cases inside a non-generic target are supported within the analysis budget (MEFF007).
 - `Catch` removes one direct case at a time.
 
 ## Environments and threads

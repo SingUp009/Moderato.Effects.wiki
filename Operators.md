@@ -18,6 +18,20 @@ Every operator returns a new effect; nothing runs until the effect does.
 
 These match the operators of Moderato.Results.
 
+## Deep composition
+
+`Map`, `AndThen`, `OrElse`, environment conversions and LINQ use an iterative executor for deep composition. An `AndThen` binder can return another deeply composed effect. Descriptions remain lazy, rerunnable and safe to run concurrently; synchronous steps can still finish synchronously.
+
+The library keeps execution state per run. Captured mutable values and services in a shared environment still need your own concurrency discipline.
+
+Deep runs allocate continuation storage. Building a description once avoids rebuilding it on each run, but does not cache results. Arbitrary C# recursion inside callbacks and arbitrary nesting of control wrappers such as `Retry`, `Timeout` and `Gen` are outside this stack-safety guarantee.
+
+## Reassociating effects
+
+Pure transformations and explicit environment dependencies make compositions easier to reason about. Keep construction of a description free of side effects; place work that should happen on every run inside `Sync`, `Async`, `Access` or a Gen block.
+
+Do not assume that arbitrary regrouping preserves ambient .NET state such as `AsyncLocal`. User callbacks are ordinary C# and can observe async execution boundaries. Pass a dependency explicitly through `R`, or pass the value as an effect result, when the program relies on it. The [mathematical contracts](https://github.com/SingUp009/Moderato.Effects/blob/main/docs/mathematical-contracts.md) state the conditions under which the library's algebraic laws apply.
+
 `Attempt` lets a `switch` handle every case, with the compiler checking that none is missing:
 
 ```csharp
