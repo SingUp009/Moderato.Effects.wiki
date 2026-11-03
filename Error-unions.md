@@ -49,6 +49,26 @@ When two paths reach the same type (for example `DbError` and `NetError` both ho
 
 A transitive union is a source `union` declaration or a type marked `[System.Runtime.CompilerServices.Union]`. A class or struct that only implements runtime `IUnion` is an ordinary, opaque case; its constructors do not become transitive cases.
 
+## Overlapping case types
+
+Automatic conversions need to distinguish each direct case. C# unions store their value, without retaining which constructor you selected. With cases `BaseError` and `DerivedError`, a derived value also matches the base pattern. Reordering the cases cannot make removing one of them unambiguous.
+
+`[Error]` and `[RestOf<E>]` report MEFF008 and generate nothing for that target when different direct cases can match the same non-null value. This includes a base and derived type, an interface and an implementation, `object` beside another type, and `int` beside `int?`. Interface pairs, and an interface paired with an unsealed class, are conservatively rejected because another implementation or subclass can belong to both.
+
+Wrap the payloads in distinct records to keep their alternatives separate:
+
+```csharp
+public record BaseError(int Code);
+public sealed record DerivedError(int Code, string Detail) : BaseError(Code);
+public sealed record GeneralFailure(BaseError Error);
+public sealed record SpecificFailure(DerivedError Error);
+
+[Error]
+public partial union AppError(GeneralFailure, SpecificFailure);
+```
+
+CLI array compatibility also matters: `int[]` and `uint[]`, for example, can match the same runtime value. Use wrappers for such alternatives too. Overlap inside separate wrapper unions does not by itself make their outer paths ambiguous.
+
 ## Handling one case
 
 | API | Error type after | Use when |

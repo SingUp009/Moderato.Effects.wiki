@@ -17,6 +17,7 @@ dotnet_diagnostic.MEFF307.severity = warning
 | MEFF005 | Warning | Union case admits null | Wrap the nullable value in a record (see [Error unions](Error-unions#nullable-cases)) |
 | MEFF006 | Error | File-local types are not supported | Move the target or referenced type out of `file` scope |
 | MEFF007 | Error | Union case graph is too complex | Simplify the union graph or implement its interfaces manually; the failing target emits no partial code |
+| MEFF008 | Error | Union cases may overlap | Wrap overlapping payloads in distinct record types; no code is generated for the failing target |
 | MEFF101 | Error | Needs a partial type | Make the `[Environment]` type `partial` |
 | MEFF102 | Error | Needs a primary constructor | Give the `[Environment]` type a primary constructor |
 | MEFF103 | Error | Service provided twice | Wrap one parameter in its own type, or use `[Expose<T>]` |

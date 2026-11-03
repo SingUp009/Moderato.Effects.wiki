@@ -46,6 +46,7 @@ Running an effect again runs its side effects again. `Retry`, `Repeat` and a sec
 - A nullable case holding `null` and an uninitialized `default` union are the same value (MEFF005).
 - Generic attributed targets and targets declared inside another type are not supported. Closed generic union cases inside a non-generic target are supported within the analysis budget (MEFF007).
 - `Catch` removes one direct case at a time.
+- Automatic conversions reject overlapping case types (MEFF008), including interface pairs that could share an implementation. Wrap the alternatives in distinct records; see [Error unions](Error-unions#overlapping-case-types).
 
 ## Environments and threads
 
