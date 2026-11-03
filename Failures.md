@@ -58,9 +58,11 @@ if (exit is Die die)
 
 | `Relation` | Meaning |
 |---|---|
-| `Sequential` | happened afterwards, such as a release after the body |
-| `Parallel` | happened at the same time, such as a parallel sibling |
-| `Consequence` | happened because of a cancellation |
+| `Sequential` | Came from a sequential part of the computation, such as its body or release |
+| `Parallel` | Came from independent work, such as a parallel sibling |
+| `Consequence` | Classified as a consequence of cancellation when observed |
+
+The labels describe how failures are combined; they are not timestamps relative to the primary failure. If the body returns an Err and a later release dies, the earlier Err is `Sequential` context on the release's Die. `Parallel` does not require failures to be observed at the same instant.
 
 `Suppressed.Case` is an `ExitCase`: `Failed`, `Die` or `Interrupted`. At most 100 are kept per outcome; `Die.OmittedSuppressed` counts the rest. `RunAsync` attaches the suppressed failures to the rethrown exception's `Data` under `Effect<T, E, R>.SUPPRESSED_DATA_KEY`.
 
@@ -79,7 +81,7 @@ If reading, replacing or removing that metadata fails, `RunAsync` still rethrows
 3. **The outcome the cancellation decided**: `Err(TimeoutError)` for `Timeout`, the first independent failure for `All`, the winner for `Race`.
 4. **The ordinary Ok or Err.**
 
-A failure that happens after the effect was canceled, and because of it, is only context (`Consequence`). An OCE from the effect's own cancellation is dropped. If the caller canceled and the effect then threw something other than an OCE, with no other failure to report, the result is that `Die`.
+A failure classified as a consequence of cancellation is only context (`Consequence`). Classification uses the execution's cancellation state when the library observes the failure; it does not infer its physical cause. An observed failure keeps its classification when propagated. Cleanup failures remain independent. An OCE from the effect's own cancellation is dropped. If the caller canceled and the effect then threw something other than an OCE, with no other failure to report, the result is that `Die`.
 
 | Situation | Result |
 |---|---|
