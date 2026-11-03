@@ -27,6 +27,8 @@ Effect<User[], AppError, R> many = Effect.All(ids.Select(FindUser<R>), Concurren
 - **Fail-fast:** the first failure cancels the rest, and the result waits until they have finished, releases included.
 - The failure that started the cancellation is the result. Failures of the others caused by that cancellation are kept as context. A defect that happened independently outranks an Err (see [Failures](Failures)).
 
+The sequence overloads of `All`, `AllSettled` and `AllErrors` capture a copy of their input descriptions when you build the group. They validate the items then, without running the effects. Later changes to the source array or list do not change a built group; each run executes the captured descriptions again. For iterator inputs, enumeration and its exceptions also occur during construction. Captured objects and environment services keep their normal .NET sharing semantics.
+
 ### AllSettled and AllErrors
 
 | API | Type | Behavior |

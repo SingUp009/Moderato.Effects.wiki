@@ -1,6 +1,6 @@
 # Operators
 
-Every operator returns a new effect; nothing runs until the effect does.
+Every operator returns a new effect; the work it describes stays deferred until execution.
 
 ## Values and errors
 
