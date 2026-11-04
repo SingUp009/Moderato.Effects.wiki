@@ -16,7 +16,7 @@ Every operator returns a new effect; the work it describes stays deferred until 
 | `UnwrapOr(fallback)` / `UnwrapOrElse(e => ...)` | `Effect<T, Never, R>` | Replaces an Err with a value |
 | `Attempt()` | `Effect<Result<T, E>, Never, R>` | Makes the error a value |
 
-These follow the operators of Moderato.Results. On unreleased main, `TapErr<U>(Func<E, Effect<U, Never, R>>)` also accepts an observation effect, so environment access and asynchronous work compose through Effect. A successful observer leaves the original Err; a failing observer retains that Err as Sequential context. It is observation, not recovery: consume a successfully handled Err explicitly afterward.
+These follow the operators of Moderato.Results. Starting in `0.1.0-preview.3`, `TapErr<U>(Func<E, Effect<U, Never, R>>)` also accepts an observation effect, so environment access and asynchronous work compose through Effect. A successful observer leaves the original Err; a failing observer retains that Err as Sequential context. It is observation, not recovery: consume a successfully handled Err explicitly afterward.
 
 When recompiled, `TapErr(error => BuildEffect(error))` selects the effect-returning overload and executes the returned effect. Use an explicit `Action<E>` if only the callback's synchronous side effects are intended. Existing action callbacks and throw-only lambdas keep their signatures.
 

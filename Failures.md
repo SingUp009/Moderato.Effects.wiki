@@ -120,7 +120,9 @@ Suppressed Errs are not reported; they are dropped with the Err that handled the
 
 A defect already transferred from a scope step to a Task before Gen's body snapshot follows normal Task observation rules instead of this handler. Await the adapter's result; see [ValueTask adapters and failure ownership](Gen-blocks#valuetask-adapters-and-failure-ownership).
 
-## Per-execution diagnostics (unreleased)
+## Per-execution diagnostics
+
+Available from `0.1.0-preview.3`.
 
 Pass `EffectRunOptions` to scope diagnostic reporting to one execution and its children, including recovery and cleanup:
 

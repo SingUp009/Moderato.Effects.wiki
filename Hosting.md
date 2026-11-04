@@ -1,6 +1,6 @@
 # Hosting
 
-> **Unreleased:** this page follows main. `Moderato.Effects.Hosting`, effect-returning `TapErr`, and per-execution diagnostics are not in the published preview.2 Core package. Build matching packages from source until the next release. Use the SDK pinned in `global.json` (11.0.100-rc.3 or later).
+> Available from `0.1.0-preview.3`: install [Moderato.Effects.Hosting](https://www.nuget.org/packages/Moderato.Effects.Hosting/0.1.0-preview.3), which brings Core as a transitive dependency. Building this repository requires the SDK pinned in `global.json` (11.0.100-rc.3 or later).
 
 `Moderato.Effects.Hosting` runs an `Effect<Unit, E, R>` as a .NET `BackgroundService`. The Host owns the diagnostic connection; each service execution owns an asynchronous DI scope for its typed environment.
 
