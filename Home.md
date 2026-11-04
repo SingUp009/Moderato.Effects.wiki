@@ -22,6 +22,8 @@ An effect system for C# on .NET 11 and C# 15 unions, modeled on [Effect](https:/
 12. [Caveats](Caveats): limits and known issues
 13. [Adopting in an application](Adopting-in-an-application): versions, boundaries, service lifetimes and tests
 
+14. [Hosting](Hosting): background services, typed handlers, shutdown and diagnostic ownership (unreleased)
+
 ## At a glance
 
 | Type | Meaning |

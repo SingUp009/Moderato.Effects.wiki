@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- .NET 11 SDK, targeting `net11.0`. The repository pins `11.0.100-rc.2.26504.105` in `global.json`.
+- .NET 11 SDK, targeting `net11.0`. The repository pins `11.0.100-rc.3.26522.148` in `global.json`.
 - C# 15 union support. With that preview SDK, set `<LangVersion>preview</LangVersion>` in the project file.
 
 The package includes its source generators and analyzers. The library is Native AOT compatible.

@@ -5,6 +5,7 @@
 - [Operators](Operators)
 - [Error unions](Error-unions)
 - [Environments](Environments)
+- [Hosting](Hosting)
 - [Resources](Resources)
 - [Time](Time)
 - [Concurrency](Concurrency)

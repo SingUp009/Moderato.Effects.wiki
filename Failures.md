@@ -119,3 +119,14 @@ EffectDiagnostics.UnobservedFailureHandler = failure => logger.LogError("Unobser
 Suppressed Errs are not reported; they are dropped with the Err that handled them.
 
 A defect already transferred from a scope step to a Task before Gen's body snapshot follows normal Task observation rules instead of this handler. Await the adapter's result; see [ValueTask adapters and failure ownership](Gen-blocks#valuetask-adapters-and-failure-ownership).
+
+## Per-execution diagnostics (unreleased)
+
+Pass `EffectRunOptions` to scope diagnostic reporting to one execution and its children, including recovery and cleanup:
+
+```csharp
+var options = new EffectRunOptions { UnobservedFailureHandler = reporter };
+var exit = await effect.RunExitAsync(environment, cancellationToken, options);
+```
+
+The token and options arguments are both required on this overload, preserving existing calls that use `default`. A null option handler uses the global handler as it is at report time. Options never change the global setting or use AsyncLocal. The handler can be called concurrently and must be thread-safe; its exceptions do not change the effect result. [Hosting](Hosting) manages such connections and their disposal for registered workers.
