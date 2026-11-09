@@ -52,7 +52,7 @@ Handles one case and narrows the error to the `[RestOf<E>]` union of the remaini
 public Resource<Fiber<T, E, R>, Never, R> Fork()
 ```
 
-A resource running the effect as a fiber, canceled and awaited on release (in a Gen block, use [`ValueTask<Fiber<T, F, R>> Scope<E, R>.Fork<T, F>(Effect<T, F, R> effect)`](Moderato.Effects.Scope-2)).
+A resource running the effect as a fiber, canceled and awaited on release (in a Gen block, use [`ValueTask<Fiber<T, F, R>> Scope<E, R>.Fork<T, F>(Effect<T, F, R> effect)`](Moderato.Effects.Scope%5BE%2C%20R%5D)).
 
 ## `Map`
 

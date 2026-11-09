@@ -8,7 +8,7 @@ An environment with only the system clock and the shared random number generator
 public sealed class DefaultEnvironment
 ```
 
-Implements: [`IHas<TimeProvider>`](Moderato.Effects.IHas-1), [`IHas<Random>`](Moderato.Effects.IHas-1)
+Implements: [`IHas<TimeProvider>`](Moderato.Effects.IHas%5BTService%5D), [`IHas<Random>`](Moderato.Effects.IHas%5BTService%5D)
 
 ## `Value`
 
