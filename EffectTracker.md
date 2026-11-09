@@ -34,3 +34,11 @@ Returns active metadata ordered by ID, without retaining the tracked objects.
 
 **Returns:** A snapshot; concurrent starts and completions may change the registry.
 
+## `Record`
+
+```csharp
+public static EffectRecording Record(int capacity = 2048)
+```
+
+Starts bounded execution recording independently of the active-lifetime snapshot.
+

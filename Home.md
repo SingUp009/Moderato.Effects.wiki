@@ -6,7 +6,7 @@ The reference describes the compiled API, including generated union members. Sig
 
 ## Packages
 
-- [Moderato.Effects](Moderato.Effects) — `0.1.0-preview.5+9bf3076e5c87315fa58fab0bb1edd8ac8004bc3b`
-- [Moderato.Effects.Hosting](Moderato.Effects.Hosting) — `0.1.0-preview.5+9bf3076e5c87315fa58fab0bb1edd8ac8004bc3b`
-- [Moderato.Effects.Http](Moderato.Effects.Http) — `0.1.0-preview.5+9bf3076e5c87315fa58fab0bb1edd8ac8004bc3b`
-- [Moderato.Effects.EntityFrameworkCore](Moderato.Effects.EntityFrameworkCore) — `0.1.0-preview.5+9bf3076e5c87315fa58fab0bb1edd8ac8004bc3b`
+- [Moderato.Effects](Moderato.Effects) — `0.1.0-preview.6+a5acc475ba2a9e4ff87270044f8ee2debcd7e5eb`
+- [Moderato.Effects.Hosting](Moderato.Effects.Hosting) — `0.1.0-preview.5+a5acc475ba2a9e4ff87270044f8ee2debcd7e5eb`
+- [Moderato.Effects.Http](Moderato.Effects.Http) — `0.1.0-preview.5+a5acc475ba2a9e4ff87270044f8ee2debcd7e5eb`
+- [Moderato.Effects.EntityFrameworkCore](Moderato.Effects.EntityFrameworkCore) — `0.1.0-preview.5+a5acc475ba2a9e4ff87270044f8ee2debcd7e5eb`

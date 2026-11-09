@@ -190,6 +190,14 @@ public Effect<T, E, R2> WidenEnv<R2>() where R2 : R
 
 Runs with an environment that provides at least what this effect needs.
 
+## `WithName`
+
+```csharp
+public Effect<T, E, R> WithName(string name, string file = "", int line = 0)
+```
+
+Names an operation in execution recordings without changing its work.
+
 ## `op_Implicit`
 
 ```csharp
