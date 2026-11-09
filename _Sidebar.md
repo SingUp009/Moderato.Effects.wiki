@@ -1,16 +1,8 @@
-**[Home](Home)**
+[API Reference](Home)
 
-- [Getting started](Getting-started)
-- [Gen blocks](Gen-blocks)
-- [Operators](Operators)
-- [Error unions](Error-unions)
-- [Environments](Environments)
-- [Hosting](Hosting)
-- [Resources](Resources)
-- [Time](Time)
-- [Concurrency](Concurrency)
-- [Retry and repeat](Retry-and-repeat)
-- [Failures](Failures)
-- [Analyzers and diagnostics](Analyzers)
-- [Caveats](Caveats)
-- [Adopting in an application](Adopting-in-an-application)
+- [Moderato.Effects](Moderato.Effects)
+- [Moderato.Effects.Hosting](Moderato.Effects.Hosting)
+- [Moderato.Effects.Http](Moderato.Effects.Http)
+- [Moderato.Effects.EntityFrameworkCore](Moderato.Effects.EntityFrameworkCore)
+
+[Guides and tutorials](https://moderato-effects.009singup.workers.dev)
