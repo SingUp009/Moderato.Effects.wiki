@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-Provides an [`EnvironmentAttribute`](Moderato.Effects.EnvironmentAttribute) parameter as `T` instead of as its own type.
+Provides an [`EnvironmentAttribute`](EnvironmentAttribute) parameter as `T` instead of as its own type.
 
 **`T`:** The service type to provide.
 

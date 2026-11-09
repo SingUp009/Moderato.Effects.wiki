@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-How a run ended: `Ok<T>`, `Err<E>`, [`Die`](Moderato.Effects.Die) or [`Interrupted`](Moderato.Effects.Interrupted). `default` is invalid.
+How a run ended: `Ok<T>`, `Err<E>`, [`Die`](Die) or [`Interrupted`](Interrupted). `default` is invalid.
 
 ```csharp
 public readonly struct Exit<T, E>

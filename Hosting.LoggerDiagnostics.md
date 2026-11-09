@@ -8,7 +8,7 @@ Reports diagnostics through the Host's standard logging providers.
 public sealed class LoggerDiagnostics
 ```
 
-Implements: [`IEffectDiagnostics`](Moderato.Effects.Hosting.IEffectDiagnostics)
+Implements: [`IEffectDiagnostics`](Hosting.IEffectDiagnostics)
 
 ## `LoggerDiagnostics`
 

@@ -4,7 +4,7 @@ Namespace: `Moderato.Effects`
 
 A failure that was not chosen as the outcome.
 
-**`Case`:** How it failed, never [`Succeeded`](Moderato.Effects.Succeeded).
+**`Case`:** How it failed, never [`Succeeded`](Succeeded).
 
 **`Relation`:** How it relates to the outcome that was kept.
 
@@ -22,7 +22,7 @@ public Suppressed(ExitCase Case, Relation Relation)
 
 A failure that was not chosen as the outcome.
 
-**`Case`:** How it failed, never [`Succeeded`](Moderato.Effects.Succeeded).
+**`Case`:** How it failed, never [`Succeeded`](Succeeded).
 
 **`Relation`:** How it relates to the outcome that was kept.
 
@@ -32,7 +32,7 @@ A failure that was not chosen as the outcome.
 public ExitCase Case { get; init; }
 ```
 
-How it failed, never [`Succeeded`](Moderato.Effects.Succeeded).
+How it failed, never [`Succeeded`](Succeeded).
 
 ## `Deconstruct`
 

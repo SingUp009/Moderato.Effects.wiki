@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-LINQ query syntax for [`Effect<T, E, R>`](Moderato.Effects.Effect%5BT%2C%20E%2C%20R%5D), short-circuiting on the first failure; a step that cannot fail mixes with any error type.
+LINQ query syntax for [`Effect<T, E, R>`](Effect%5BT%2C%20E%2C%20R%5D), short-circuiting on the first failure; a step that cannot fail mixes with any error type.
 
 ```csharp
 public static class EffectLinq

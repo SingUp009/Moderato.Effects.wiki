@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-When and how often `Retry` and `Repeat` try again, regardless of errors or values; without [`Schedule Schedule.UpTo(int times)`](Moderato.Effects.Schedule) or [`Schedule Schedule.During(TimeSpan total)`](Moderato.Effects.Schedule) it has no limit.
+When and how often `Retry` and `Repeat` try again, regardless of errors or values; without [`Schedule Schedule.UpTo(int times)`](Schedule) or [`Schedule Schedule.During(TimeSpan total)`](Schedule) it has no limit.
 
 ```csharp
 public sealed class Schedule
