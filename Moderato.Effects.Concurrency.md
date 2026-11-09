@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-How a group of effects runs; `default` = [`Concurrency Concurrency.Sequential`](moderato.effects.concurrency).
+How a group of effects runs; `default` = [`Concurrency Concurrency.Sequential`](Moderato.Effects.Concurrency).
 
 ```csharp
 public readonly struct Concurrency

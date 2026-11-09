@@ -14,5 +14,5 @@ public static class EffectDiagnostics
 public static Action<ExitCase>? UnobservedFailureHandler { get; set; }
 ```
 
-Receives each unobserved [`Die`](moderato.effects.die) or [`Failed`](moderato.effects.failed); `null` restores the `TextWriter Console.Error` default, and handler exceptions are ignored.
+Receives each unobserved [`Die`](Moderato.Effects.Die) or [`Failed`](Moderato.Effects.Failed); `null` restores the `TextWriter Console.Error` default, and handler exceptions are ignored.
 

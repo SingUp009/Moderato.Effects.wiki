@@ -102,7 +102,7 @@ A typed try/catch: `TException` becomes the error, anything else is a defect.
 public static Effect<T, E, R> TryAsync<T, E>(Func<CancellationToken, ValueTask<T>> body, Func<Exception, E> map)
 ```
 
-The asynchronous form of [`Effect<T, E, R> Effect<R>.Try<T, E>(Func<T> body, Func<Exception, E> map)`](moderato.effects.effect-1).
+The asynchronous form of [`Effect<T, E, R> Effect<R>.Try<T, E>(Func<T> body, Func<Exception, E> map)`](Moderato.Effects.Effect-1).
 
 ## `TryAsync`
 
@@ -110,5 +110,5 @@ The asynchronous form of [`Effect<T, E, R> Effect<R>.Try<T, E>(Func<T> body, Fun
 public static Effect<T, E, R> TryAsync<TException, T, E>(Func<CancellationToken, ValueTask<T>> body, Func<TException, E> map) where TException : Exception
 ```
 
-The asynchronous form of [`Effect<T, E, R> Effect<R>.Try<TException, T, E>(Func<T> body, Func<TException, E> map)`](moderato.effects.effect-1).
+The asynchronous form of [`Effect<T, E, R> Effect<R>.Try<TException, T, E>(Func<T> body, Func<TException, E> map)`](Moderato.Effects.Effect-1).
 

@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-Makes a partial type an environment providing [`IHas<TService>`](moderato.effects.ihas-1) for each primary constructor parameter.
+Makes a partial type an environment providing [`IHas<TService>`](Moderato.Effects.IHas-1) for each primary constructor parameter.
 
 ```csharp
 public sealed class EnvironmentAttribute

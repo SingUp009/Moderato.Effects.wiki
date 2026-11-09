@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-A [`Schedule`](moderato.effects.schedule) needing `TNeed`, not derived from it so the need cannot be dropped.
+A [`Schedule`](Moderato.Effects.Schedule) needing `TNeed`, not derived from it so the need cannot be dropped.
 
 ```csharp
 public sealed class Schedule<TNeed>

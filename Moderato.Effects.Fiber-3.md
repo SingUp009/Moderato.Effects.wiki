@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-Forked work that its parent's scope cancels and awaits when it ends; its defect fails the parent, and its Err shows only through [`Effect<T, E, R> Fiber<T, E, R>.Join()`](moderato.effects.fiber-3) or, if unjoined, the run's diagnostic handler.
+Forked work that its parent's scope cancels and awaits when it ends; its defect fails the parent, and its Err shows only through [`Effect<T, E, R> Fiber<T, E, R>.Join()`](Moderato.Effects.Fiber-3) or, if unjoined, the run's diagnostic handler.
 
 ```csharp
 public sealed class Fiber<T, E, R>

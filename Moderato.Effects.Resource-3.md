@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-A lazy description of a value released after use, through [`Effect<U, E, R> Resource<T, E, R>.Use<U>(Func<T, Effect<U, E, R>> use)`](moderato.effects.resource-3) or [`ValueTask<T> Scope<E, R>.Acquire<T>(Resource<T, E, R> resource)`](moderato.effects.scope-2); `default` is invalid.
+A lazy description of a value released after use, through [`Effect<U, E, R> Resource<T, E, R>.Use<U>(Func<T, Effect<U, E, R>> use)`](Moderato.Effects.Resource-3) or [`ValueTask<T> Scope<E, R>.Acquire<T>(Resource<T, E, R> resource)`](Moderato.Effects.Scope-2); `default` is invalid.
 
 ```csharp
 public readonly struct Resource<T, E, R>

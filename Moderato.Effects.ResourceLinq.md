@@ -2,7 +2,7 @@
 
 Namespace: `Moderato.Effects`
 
-LINQ query syntax for [`Resource<T, E, R>`](moderato.effects.resource-3), releasing in reverse order of acquisition.
+LINQ query syntax for [`Resource<T, E, R>`](Moderato.Effects.Resource-3), releasing in reverse order of acquisition.
 
 ```csharp
 public static class ResourceLinq

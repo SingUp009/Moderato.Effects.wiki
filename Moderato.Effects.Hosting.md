@@ -1,7 +1,7 @@
 # Moderato.Effects.Hosting
 
-- [`EffectHostedServiceException`](moderato.effects.hosting.effecthostedserviceexception)
-- [`EffectsHostingOptions`](moderato.effects.hosting.effectshostingoptions)
-- [`EffectsHostingServiceCollectionExtensions`](moderato.effects.hosting.effectshostingservicecollectionextensions)
-- [`IEffectDiagnostics`](moderato.effects.hosting.ieffectdiagnostics)
-- [`LoggerDiagnostics`](moderato.effects.hosting.loggerdiagnostics)
+- [`EffectHostedServiceException`](Moderato.Effects.Hosting.EffectHostedServiceException)
+- [`EffectsHostingOptions`](Moderato.Effects.Hosting.EffectsHostingOptions)
+- [`EffectsHostingServiceCollectionExtensions`](Moderato.Effects.Hosting.EffectsHostingServiceCollectionExtensions)
+- [`IEffectDiagnostics`](Moderato.Effects.Hosting.IEffectDiagnostics)
+- [`LoggerDiagnostics`](Moderato.Effects.Hosting.LoggerDiagnostics)

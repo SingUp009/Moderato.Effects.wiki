@@ -14,7 +14,7 @@ public static class EffectTimeExtensions
 public static Effect<T, E, R> Timeout<T, E, R>(this Effect<T, E, R> effect, TimeSpan after) where E : IUnionCase<E, TimeoutError> where R : IHas<TimeProvider>
 ```
 
-Fails with [`TimeoutError`](moderato.effects.timeouterror), a case of the error union, if the effect runs out of time.
+Fails with [`TimeoutError`](Moderato.Effects.TimeoutError), a case of the error union, if the effect runs out of time.
 
 **`after`:** The time limit, at most about 49.7 days; zero expires without starting the effect, and `TimeSpan Timeout.InfiniteTimeSpan` disables the limit.
 
@@ -34,7 +34,7 @@ Fails with the error `onTimeout` builds if the effect does not finish in time.
 public static Effect<T, TimeoutError, R> Timeout<T, R>(this Effect<T, Never, R> effect, TimeSpan after) where R : IHas<TimeProvider>
 ```
 
-Fails with [`TimeoutError`](moderato.effects.timeouterror) if the effect does not finish in time.
+Fails with [`TimeoutError`](Moderato.Effects.TimeoutError) if the effect does not finish in time.
 
 **`after`:** The time limit, at most about 49.7 days; zero expires without starting the effect, and `TimeSpan Timeout.InfiniteTimeSpan` disables the limit.
 
@@ -44,7 +44,7 @@ Fails with [`TimeoutError`](moderato.effects.timeouterror) if the effect does no
 public static Effect<T, TimeoutError, R> Timeout<T, R>(this Effect<T, TimeoutError, R> effect, TimeSpan after) where R : IHas<TimeProvider>
 ```
 
-Fails with [`TimeoutError`](moderato.effects.timeouterror) if the effect does not finish in time.
+Fails with [`TimeoutError`](Moderato.Effects.TimeoutError) if the effect does not finish in time.
 
 **`after`:** The time limit, at most about 49.7 days; zero expires without starting the effect, and `TimeSpan Timeout.InfiniteTimeSpan` disables the limit.
 

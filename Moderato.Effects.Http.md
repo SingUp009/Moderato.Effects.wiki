@@ -1,5 +1,5 @@
 # Moderato.Effects.Http
 
-- [`EffectHttpException`](moderato.effects.http.effecthttpexception)
-- [`EffectRequest`](moderato.effects.http.effectrequest)
-- [`EffectsHttpServiceCollectionExtensions`](moderato.effects.http.effectshttpservicecollectionextensions)
+- [`EffectHttpException`](Moderato.Effects.Http.EffectHttpException)
+- [`EffectRequest`](Moderato.Effects.Http.EffectRequest)
+- [`EffectsHttpServiceCollectionExtensions`](Moderato.Effects.Http.EffectsHttpServiceCollectionExtensions)
